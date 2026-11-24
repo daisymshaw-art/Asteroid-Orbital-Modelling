@@ -50,8 +50,11 @@ plt.legend(loc="upper right")
 plt.show()
 
 
+# -------------------------------------------------------------------------------------------------------------------
+
+
 ## test 2: adding eccentricity, varied omega and MO
-# mostly esting if the newtom-rapshon and rotation are working!!
+# mostly esting if the newtom-raphson and rotation are working!!
 a = 1.2
 e = 0.1
 omega = np.pi / 4
@@ -91,4 +94,92 @@ plt.grid()
 plt.legend(loc="upper right")
 plt.show()
 
+# -------------------------------------------------------------------------------------------------------------------
+
 # can check that the trajectories are correct numerically via conservation of energy / momentum 
+
+# energy
+def energy_conservation(x, y, vx, vy):
+    '''
+    Calcualates specific mechanical energy of the asteroid.
+
+    Parameters: x, y, vx, vy
+        x: x position (au)
+        y: y position (au)
+        vx: x velocity (au/day)
+        vy: y velocity (au/day)
+
+    Returns: energy
+        energy: the energy at given x, y, vx, and vy (AU^2/day^2)
+    '''
+
+    r = np.sqrt(x**2 + y**2)
+    v = np.sqrt(vx**2 + vy**2)
+
+    energy = (v**2 / 2) - (config.GM_sun / r)
+
+    return energy
+
+# momentum
+def momentum_conservaton(x, y, vx, vy):
+    '''
+    Calcualates specific angular momentum of the asteroid.
+
+    Parameters: x, y, vx, vy
+        x: x position (au)
+        y: y position (au)
+        vx: x velocity (au/day)
+        vy: y velocity (au/day)
+
+    Returns: momentum
+        momentum: the momentum at given x, y, vx, and vy (AU^2/day)
+    '''
+
+    h = (x*vy) - (y*vx)
+
+    return h
+
+# -------------------------------------------------------------------------------------------------------------------
+
+# checking energy and momentum conservation for the SECOND TEST
+energy_values = []
+momentum_values = []
+
+limit = len(timestamps)
+
+for i in range(limit): 
+    energy = energy_conservation(x_values[i], y_values[i], vx_values[i], vy_values[i])
+    momentum = momentum_conservaton(x_values[i], y_values[i], vx_values[i], vy_values[i])
+
+    energy_values.append(energy)
+    momentum_values.append(momentum)
+
+# plotting the values to check for conservation
+fig, axes = plt.subplots(2, 1, figsize = (10,8), sharex=True)
+
+# energy
+axes[0].plot(timestamps, energy_values, color="blue")
+axes[0].set_xlabel("Time (days)")
+axes[0].set_ylabel("Specific Mechanical Energy (AU^2 / day^2)")
+axes[0].set_title("Conservation of Specific Mechanical Energy")
+axes[0].set_ylim(energy_values[0] - 0.00001, energy_values[0] + 0.00001) # matplotlib originally was not zooming in enough
+axes[0].grid()
+
+
+# momentum
+axes[1].plot(timestamps, momentum_values, color="red")
+axes[1].set_xlabel("Time (days)")
+axes[1].set_ylabel("Specific Angular Momentum (AU^2 / day)")
+axes[1].set_title("Conservation of Specific Angular Momentum")
+axes[1].grid()
+
+plt.tight_layout
+plt.show()
+
+# analytical energy variations
+print()
+
+energy_variation = np.max(energy_values) - np.min(energy_values)
+momentum_variation = np.max(momentum_values) - np.min(momentum_values)
+print(f"Energy Variation: {energy_variation}")
+print(f"Momentum Variation: {momentum_variation}")
