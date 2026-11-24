@@ -11,6 +11,10 @@ au = 149597870700 # m
 # conversion to au^3/day^2
 GM_sun = (GM_sun_SI * day**2) / au**3  # au^3/day^2 
 
+# --------------------------------------------------------------------------------------------------------------------------------------
+
+# my justifcations for the below params: https://app.notion.com/p/numerical-references-422f22e9952a807fa5a5e853009f9e41?source=copy_link
+
 # orbital parameter ranges
 # semi-major axis (au) 
 a_min = 0.8 # based on venus semi major axis
