@@ -286,14 +286,14 @@ def generate_dataset(num_asteroids, timestamps, rng):
 
 def split_dataset(asteroid_df, training_split, rng):
     '''
-    splits the dataset into training data, testing data, and one asteroid kept for an unseen comparison
+    Splits the dataset into training data, testing data, and one asteroid kept for an unseen comparison
 
-    parameters: asteroid_df, training_split, rng
+    Parameters: asteroid_df, training_split, rng
         asteroid_df: pandas DataFrame containing all asteroid trajectories
         training_split: the proportion of the dataset used for training
         rng: random number generator (to reproduce the shuffled split)
 
-    returns: training_data, testing_data, comparison_data
+    Returns: training_data, testing_data, comparison_data
         training_data: the data that will be used to train the ML model (800 asteroids)
         testing_data: the data that will be used to test the ML model (199 asteroids)
         comparison data: one asteroid trajectory dataframe that will be used to compare the
@@ -329,6 +329,11 @@ def split_dataset(asteroid_df, training_split, rng):
 
 # simulate the full dataset!!
 def main():
+    '''
+    Generates a full asteroid dataset containing 1000 asteroids by randomly generating initial parameters
+    Uses Keplerian equations to calculate the trajectories 
+    Splits the dataset into training/testing/comparison datasets --> 800/199/1
+    '''
 
     # random number generator
     rng = np.random.default_rng(config.random_seed) # using set seed for reproductability 
