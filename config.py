@@ -29,9 +29,9 @@ duration = 550 # calculated by hand with  T = 2*pi*sqrt(a^3/GM_sun) and a = 1.3 
 sampling_interval = 1
 
 # dataset
-num_asteroids = 100 # prototype
-training_split = 0.8
-test_split = 0.2
+num_asteroids = 1000 
+training_split = 0.8 # 80%
+
 
 random_seed = 42
 

@@ -53,8 +53,8 @@ plt.show()
 # -------------------------------------------------------------------------------------------------------------------
 
 
-## test 2: adding eccentricity, varied omega and MO
-# mostly esting if the newtom-raphson and rotation are working!!
+## test 2: adding eccentricity, varied omega and MO (non-zero)
+# mostly esting if the newton-raphson and rotation are working!!
 a = 1.2
 e = 0.1
 omega = np.pi / 4
@@ -183,3 +183,34 @@ energy_variation = np.max(energy_values) - np.min(energy_values)
 momentum_variation = np.max(momentum_values) - np.min(momentum_values)
 print(f"Energy Variation: {energy_variation}")
 print(f"Momentum Variation: {momentum_variation}")
+
+# print actual calculated energy and momentum
+print()
+print(f"Energy Calculated: {energy_values[0]}")
+print(f"Momentum Calculated: {momentum_values[0]}")
+
+
+# -------------------------------------------------------------------------------------------------------------------
+# checking the generate_trajectory has implemented correctly
+
+trajectory = gd.generate_trajectory(0, a, e, omega, M0, timestamps)
+df = pd.DataFrame(trajectory)
+
+print()
+print(df.head())
+print(df.shape)
+
+# -------------------------------------------------------------------------------------------------------------------
+# checking the generate_dataset has implemented correctly
+rng = np.random.default_rng(config.random_seed)
+
+df = gd.generate_dataset(3, timestamps, rng)
+print()
+print(df.head())
+print(df.tail())
+print(df.shape)
+print(df["asteroid_id"].value_counts())
+
+# checking different orbital parameters have been generated
+print()
+print(df[df["t"] == 0])
