@@ -11,12 +11,12 @@ def getAcc(pos, GM_sun):
     pos is an N x 3 matrix of asteroid positions in au
     a is an N x 3 matrix of accelerations in au/day^2
     """
-    # x, y, z positions relative to the Sun
+    #x, y, z positions relative to the Sun
     x = pos[:,0:1]
     y = pos[:,1:2]
     z = pos[:,2:3]
 
-    # distance from each asteroid to the Sun
+    #distance from each asteroid to the Sun
     r = np.sqrt(x**2 + y**2 + z**2)
     if np.any(r == 0):
         raise ValueError("An asteroid is at the centre of the Sun.")
@@ -26,7 +26,7 @@ def getAcc(pos, GM_sun):
     ay = -GM_sun * y * inv_r3
     az = -GM_sun * z * inv_r3
 
-    # pack together the acceleration components
+    #acceleration components stacked
     a = np.hstack((ax, ay, az))
     return a
 
@@ -44,7 +44,7 @@ def compute_trajectory(u0, dt, timestamps, return_steps=False):
     if np.any(np.diff(timestamps) <= 0):
         raise ValueError("Timestamps must increase.")
 
-    # Initial conditions in the xy plane
+    #initial conditions in the xy plane
     x0, y0, vx0, vy0 = u0
     pos = np.array([[x0, y0, 0.0]])
     vel = np.array([[vx0, vy0, 0.0]])
@@ -56,7 +56,7 @@ def compute_trajectory(u0, dt, timestamps, return_steps=False):
     if return_steps:
         step_states = [u0.copy()]
 
-    # Simulation main loop
+    #main loop
     for i in range(1, Nt):
         interval = timestamps[i] - timestamps[i-1]
         n_steps = int(np.ceil(interval / dt))
@@ -79,7 +79,6 @@ def compute_trajectory(u0, dt, timestamps, return_steps=False):
 
 
 def getInitialConditions():
-    """Read the comparison state or use the notebook example."""
     comparison_file = Path("datasets/comparison_data.csv")
     start_columns = ["x0", "y0", "vx0", "vy0"]
 
@@ -90,7 +89,6 @@ def getInitialConditions():
         u0 = comparison_data[start_columns].iloc[0].to_numpy(dtype=float)
         source = "First row of datasets/comparison_data.csv"
     else:
-        # Example only. Perihelion distance and speed follow from a and e.
         a = (config.a_min + config.a_max) / 2
         e = (config.e_min + config.e_max) / 2
         x0 = a * (1 - e)
@@ -98,14 +96,14 @@ def getInitialConditions():
         u0 = np.array([x0, 0.0, 0.0, vy0])
         source = f"Synthetic example at perihelion, a = {a:g} au, e = {e:g}"
 
-    # Include day zero and the final day.
+    #day zero and the final day
     dt = float(config.sampling_interval)
     timestamps = np.append(np.arange(0.0, config.duration, dt), float(config.duration))
     return u0, dt, timestamps, source
 
 
 def leapfrog_main():
-    """Return the comparison trajectory in the same row order as RK4."""
+    """Return the comparison trajectory"""
     u0, dt, timestamps, source = getInitialConditions()
     trajectory_array = compute_trajectory(u0, dt, timestamps)
     print(source)
