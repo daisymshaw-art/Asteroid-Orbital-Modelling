@@ -16,7 +16,7 @@ def getKeplerOrbit(u0, timestamps, GM_sun):
     if r0 == 0 or x0*vy0 == y0*vx0:
         raise ValueError("The elliptical reference needs a nonzero radius and angular momentum.")
 
-    # Size and shape of the ellipse, and its starting phase
+    #size and shape of ellipse and its starting phase
     inv_a = 2/r0 - (vx0**2 + vy0**2)/GM_sun
     if inv_a <= 0:
         raise ValueError("The Kepler reference in this test is for bound ellipses.")
@@ -28,7 +28,7 @@ def getKeplerOrbit(u0, timestamps, GM_sun):
     n = np.sqrt(GM_sun / a**3)
     M = E0 - e_sin_E0 + n*t
 
-    # Solve Kepler's equation. For an ellipse the root lies within 1 radian of M.
+    #solves Kepler's equation
     E = np.zeros(len(t))
     E[0] = E0
     for i in range(1, len(t)):
@@ -36,7 +36,7 @@ def getKeplerOrbit(u0, timestamps, GM_sun):
         E[i] = brentq(lambda angle: angle - e*np.sin(angle) - m,
                       m - 1, m + 1, xtol=1e-14)
 
-    # Position and velocity from the change in eccentric anomaly
+    #position and velocity from the change in eccentric anomaly
     dE = E - E0
     r = a * (1 - e*np.cos(E))
     f = 1 - a/r0 * (1 - np.cos(dE))
@@ -61,13 +61,13 @@ def getEnergy(u, GM_sun):
 
 
 def getAngularMomentum(u):
-    """Signed specific angular momentum in au^2/day for motion in the xy plane."""
+    """Angular momentum in au^2/day for motion in the xy plane."""
     x, y, vx, vy = u
     return x*vy - y*vx
 
 
 def main():
-    # Test position at 1 au along the x axis
+    #tests position at 1 au along the x axis
     pos = np.array([[1.0, 0.0, 0.0]])
     acc = leapfrog.getAcc(pos, GM_sun)
     print(acc)  # au/day^2
@@ -92,7 +92,7 @@ def main():
     for steps_per_output in (1, 2, 4):
         trial_dt = config.sampling_interval / steps_per_output
 
-        # Compare at the shared output times and check conservation at every step.
+        #compare at the output times and check conservation at every step.
         daily, fine_trajectory = leapfrog.compute_trajectory(u0, trial_dt, timestamps, return_steps=True)
         dx = daily[0] - kepler_array[0]
         dy = daily[1] - kepler_array[1]
