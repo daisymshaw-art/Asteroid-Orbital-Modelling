@@ -1,4 +1,5 @@
 import config
+from config import GM_sun
 import numpy as np
 from matplotlib import pyplot as plt
 from pathlib import Path
