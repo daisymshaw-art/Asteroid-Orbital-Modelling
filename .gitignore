@@ -223,4 +223,7 @@ __marimo__/
 .streamlit/secrets.toml
 
 # ignore csvs
-datasets/
+*.csv
+
+# ignore random forest
+*.joblib
