@@ -3,7 +3,6 @@ import numpy as np
 from matplotlib import pyplot as plt
 from pathlib import Path
 import pandas as pd
-import config
 from scipy.optimize import brentq
 
 def getAcc(pos, GM_sun):
