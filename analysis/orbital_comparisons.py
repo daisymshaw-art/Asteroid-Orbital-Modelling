@@ -27,7 +27,7 @@ def plot_orbital_comparisons(t, trajectories, period, asteroid_id,
 #plot markers to differentiate between models
     styles = {
         "Kepler": dict(color="grey", linewidth=1.7),
-        "Leapfrog": dict(color="#reen", linestyle="none", marker="x",
+        "Leapfrog": dict(color="green", linestyle="none", marker="x",
                          markersize=5, markerfacecolor="none"),
         "RK4": dict(color="red", linestyle="none", marker="x", markersize=5),
     }
