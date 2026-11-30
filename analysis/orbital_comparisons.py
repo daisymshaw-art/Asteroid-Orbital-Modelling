@@ -16,8 +16,6 @@ def plot_orbital_comparisons(t, trajectories, period, asteroid_id,
     output_dir.mkdir(parents=True, exist_ok=True)
     t = np.asarray(t, dtype=float)
     duration = t[-1] - t[0]
-    if not np.isfinite(period) or period <= 0:
-        raise ValueError("The orbital period must be finite and positive.")
     first_end = min(t[0] + period, t[-1])
     first_title = f"One orbital period ({period:.2f} days)"
     if period > duration:
@@ -99,8 +97,6 @@ def main():
     data = load_comparison_data()
     t = data["t"].to_numpy()
     dt = t[1] - t[0]
-    if dt <= 0 or not np.allclose(np.diff(t), dt):
-        raise ValueError("RK4 needs equally spaced, increasing comparison times.")
 
     u0 = data[["x0", "y0", "vx0", "vy0"]].iloc[0].to_numpy(dtype=float)
     trajectories = {
