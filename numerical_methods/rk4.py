@@ -4,6 +4,8 @@ import pandas as pd
 
 import config
 
+
+
 def rk4(func, dt, t0, u0):
     '''
     Calculates next timestep of the orbital state using the fourth-order Runge-Kutta method
@@ -18,11 +20,13 @@ def rk4(func, dt, t0, u0):
         u_out: next state vector after one timestep
     
     '''
+    # rk4 estimates the state at the next timestep. evaluates four timestep: begining, midpoint, refined midpoint, endpoint
+
     f1 = func(t0, u0)
     f2 = func(t0 + dt/2, u0 + (dt/2)*f1)
     f3 = func(t0 + dt/2, u0 + (dt/2)*f2)
     f4 = func(t0 + dt, u0 + dt*f3)
-    u_out = u0 + (dt/6)*(f1 + 2*f2 + 2*f3 +f4)
+    u_out = u0 + (dt/6)*(f1 + 2*f2 + 2*f3 +f4) # combines the estimates with a weighted average
     return u_out
 
 

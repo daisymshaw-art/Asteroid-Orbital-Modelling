@@ -46,3 +46,11 @@ def momentum_conservaton(x, y, vx, vy):
     h = (x*vy) - (y*vx)
 
     return h
+
+'''
+Conservation comparisons (I've already made conservation calculation functions)
+- Specific mechanical energy against time.
+- Specific angular momentum against time.
+- Relative deviation in energy from its initial value against time.
+- Relative deviation in angular momentum from its initial value against time.
+'''

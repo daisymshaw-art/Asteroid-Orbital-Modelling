@@ -166,7 +166,7 @@ print()
 print(df.head())
 print(df.tail())
 print(df.shape)
-print(df["asteroid_id"].value_counts())
+print(df["asteroid_id"].value_counts()) # correct number of timesteps
 
 # checking different orbital parameters have been generated
 print()
