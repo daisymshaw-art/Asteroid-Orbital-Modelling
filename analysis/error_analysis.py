@@ -1,0 +1,126 @@
+import numpy as np
+import matplotlib.pyplot as plt
+from sklearn.metrics import mean_absolute_error, root_mean_squared_error, max_error
+
+def calculate_errors(comparison, predictions):
+    '''
+    Calculates error metrics between orbital comparison data and model predictions
+
+    Parameters:
+        Comparison: comparison data, Kepler
+        Predictions: prediction data
+
+    Returns:
+        MAE: average absolute difference between prediction and reference
+        RMSE: average difference between prediction and reference
+        Mean Error: if model over or underestimates
+        Maximum Absolute Error: largest error made by model
+    '''
+
+    #np.asarray: data in any form is converted to an array
+    comparison = np.asarray(comparison)
+    predictions = np.asarray(predictions)
+
+    errors = predictions - comparison
+
+    #calculating errors with sklearn
+    MAE = mean_absolute_error(comparison, predictions)
+    RMSE = root_mean_squared_error(comparison, predictions)
+    Mean_error = np.mean(errors)
+    Maximum_error = max_error(comparison, predictions)
+
+    #dictionary of metrics
+    metrics = {
+        "MAE": MAE,
+        "RMSE": RMSE,
+        "Mean error": Mean_error,
+        "Maximum error": Maximum_error
+    }
+    return metrics
+
+def compare_models(comparison, rk4, leapfrog, random_forest):
+    '''
+    Compares errors between different models
+
+    Parameters:
+        Comparison: comparison data, Kepler
+        rk4: rk4 model
+        leapfrog: leapfrog model
+        random_forest: random forest model
+
+    Returns:
+        Results: dictionary of errors between Kepler and models
+    '''
+
+    #dictionary of results
+    results = {}
+
+    #adding results to the dictionary
+    results["RK4"] = calculate_errors(comparison, rk4)
+    results["Leapfrog"] = calculate_errors(comparison, leapfrog)
+    results["Random Forest"] = calculate_errors(comparison, random_forest)
+
+    return results
+
+def calculate_orbital_errors(comparison, predictions):
+    '''
+    Calculates orbital errors
+
+    Parameters:
+        Comparison: comparison data, Kepler
+        Predictions: prediction data
+    
+    Returns
+        Deltas: dictionary of delta x, delta y, delta vx, delta vy, delta r and delta v
+    '''
+    comparison = np.asarray(comparison)
+    predictions = np.asarray(predictions)
+
+    delta_x = predictions[:, 0] - comparison[:, 0]
+    delta_y = predictions[:, 1] - comparison[:, 1]
+    delta_vx = predictions[:, 2] - comparison[:, 2]
+    delta_vy = predictions[:, 3] - comparison[:, 3]
+
+    r_model = np.sqrt((predictions[:, 0]) ** 2 + (predictions[:, 1]) ** 2)
+    r_ref = np.sqrt((comparison[:, 0]) ** 2 + (comparison[:, 1]) ** 2)
+
+    delta_r = r_model - r_ref
+
+    v_model = np.sqrt((predictions[:, 2]) ** 2 + (predictions[:, 3]) ** 2)
+    v_ref = np.sqrt((comparison[:, 2]) ** 2 + (comparison[:, 3]) ** 2)
+
+    delta_v = v_model - v_ref
+
+    deltas = {
+        "delta x": delta_x,
+        "delta y": delta_y,
+        "delta vx": delta_vx,
+        "delta vy": delta_vy,
+        "delta r": delta_r,
+        "delta v": delta_v
+    }
+
+    return deltas
+
+def plotting_orbital_errors(time, rk4_errors, leapfrog_errors, random_forest_errors):
+    '''
+    Creating plots of errors for all three models
+    '''
+
+    model_errors = {
+        "RK4": rk4_errors,
+        "leapfrog": leapfrog_errors,
+        "Random Forest": random_forest_errors
+    }
+
+    for deltas in rk4_errors:
+        plt.figure()
+
+        for model_name, errors in model_errors.items():
+            plt.plot(time, errors[deltas], label = model_name)
+
+        plt.xlabel("Time")
+        plt.ylabel(deltas)
+        plt.title(f"{deltas} against time")
+        plt.legend()
+        plt.show()
