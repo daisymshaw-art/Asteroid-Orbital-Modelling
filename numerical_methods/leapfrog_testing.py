@@ -33,7 +33,7 @@ def getKeplerOrbit(u0, timestamps, GM_sun):
     E[0] = E0
     for i in range(1, len(t)):
         m = M[i]
-        E[i] = brentq(lambda angle: angle - e*np.sin(angle) - m,
+        E[i] = brentq(lambda angle: angle - e*np.sin(angle) - m, #solves kepler's equation at this time
                       m - 1, m + 1, xtol=1e-14)
 
     #position and velocity from the change in eccentric anomaly
@@ -97,7 +97,7 @@ def main():
         dx = daily[0] - kepler_array[0]
         dy = daily[1] - kepler_array[1]
         error = np.sqrt(dx**2 + dy**2)
-        rmse = np.sqrt(np.mean(error[1:]**2))
+        rmse = np.sqrt(np.mean(error[1:]**2)) #skips day 0 as both parts start together
 
         energy = getEnergy(fine_trajectory, GM_sun)
         h = getAngularMomentum(fine_trajectory)
