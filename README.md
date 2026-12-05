@@ -35,9 +35,9 @@ $$
 The RK4 method finds the slope for different sections of the slope within the timestep, then uses a weighted sum of these to get the final estimate for the differential. The sections are calculated by:
 
 $$
-k_1 = f(y_0, t_0) \\ 
-k_2 = f(y_0 + k_1\frac{h}{2} , t_0 + \frac{h}{2} ) \\ 
-k_3 = f(y_0 + k_2\frac{h}{2} , t_0 + \frac{h}{2} ) \\ 
+k_1 = f(y_0, t_0) \\\\ 
+k_2 = f(y_0 + k_1\frac{h}{2} , t_0 + \frac{h}{2} ) \\\\ 
+k_3 = f(y_0 + k_2\frac{h}{2} , t_0 + \frac{h}{2} ) \\\\ 
 k_4 = f(y_0+k_3 h, t_0 + h)
 $$
 
@@ -60,9 +60,9 @@ $$
 We use the 'kick-drift-kick' form of leapfrog integration, where v is calculated halfway through the timestep (kick), x is calculated using this v (drift), the accleration is then updated with this new information, and then v is updated to a value at the end of the timestep (kick). The equations are:
 
 $$
-v_{i + \frac{1}{2} } = v_i + \frac{1}{2} a_i \Delta t \\
-x_{i+1} = x_i + v_{i + \frac{1}{2} } \Delta t \\
-v{i+1} = v_{i + \frac{1}{2} } + \frac{1}{2} a_{i+1} \Delta t \\
+v_{i + \frac{1}{2} } = v_i + \frac{1}{2} a_i \Delta t \\\\
+x_{i+1} = x_i + v_{i + \frac{1}{2} } \Delta t \\\\
+v{i+1} = v_{i + \frac{1}{2} } + \frac{1}{2} a_{i+1} \Delta t \\\\
 $$
 
 This is used as it is a symplectic integrator implying that it conserves energy, with other methods, such as RK4, letting the system drift over time.
