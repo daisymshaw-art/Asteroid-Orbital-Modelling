@@ -13,7 +13,7 @@ Modelling asteroid orbits is important for many real world applications. Being a
 The models in this project follow many assumptions. We assume:
 - The Sun provides the only gravitational influence on the asteroids
 - The Sun is stationary
-- The asteroids have a near circular orbit ( $ 0 \le e \le 0.1 $ )
+- The asteroids have a near circular orbit ( $0 \le e \le 0.1$ )
 - The asteroids only move in the x-y plane
 - The asteroids have negligible mass
 - No forces other than gravity act on the asteroids
