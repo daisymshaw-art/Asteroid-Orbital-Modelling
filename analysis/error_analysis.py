@@ -1,6 +1,10 @@
 import numpy as np
 import matplotlib.pyplot as plt
 from sklearn.metrics import mean_absolute_error, root_mean_squared_error, max_error
+import pandas as pd
+
+from numerical_methods import leapfrog, rk4
+import joblib
 
 def calculate_errors(comparison, predictions):
     '''
@@ -27,7 +31,7 @@ def calculate_errors(comparison, predictions):
     MAE = mean_absolute_error(comparison, predictions)
     RMSE = root_mean_squared_error(comparison, predictions)
     Mean_error = np.mean(errors)
-    Maximum_error = max_error(comparison, predictions)
+    Maximum_error = np.max(np.abs(errors))
 
     #dictionary of metrics
     metrics = {
@@ -123,4 +127,36 @@ def plotting_orbital_errors(time, rk4_errors, leapfrog_errors, random_forest_err
         plt.ylabel(deltas)
         plt.title(f"{deltas} against time")
         plt.legend()
-        plt.show()
+
+
+def main():
+    data = pd.read_csv("datasets/comparison_data.csv")
+    t = data["t"].to_numpy()
+    dt = t[1] - t[0]
+    
+    #initial conditions
+    u0 = data[["x0", "y0", "vx0", "vy0"]].iloc[0].to_numpy(dtype=float)
+
+    #Keplar
+    comparison = data[["x", "y", "vx", "vy"]].to_numpy(dtype=float)
+
+    rk4_predictions = rk4.compute_trajectory(u0, dt, t).T
+    leapfrog_predictions = leapfrog.compute_trajectory(u0, dt, t).T
+    random_forest_model = joblib.load("random_forest_model.joblib")
+    X_rf = data[["x0", "y0", "vx0", "vy0", "t"]]
+    random_forest_predictions = random_forest_model.predict(X_rf)
+
+    #calculating errors
+    rk4_errors = calculate_orbital_errors(comparison, rk4_predictions)
+    leapfrog_errors = calculate_orbital_errors(comparison, leapfrog_predictions)
+    random_forest_errors = calculate_orbital_errors(comparison, random_forest_predictions)
+
+    #comparing models
+    results = compare_models(comparison, rk4_predictions, leapfrog_predictions, random_forest_predictions)
+
+    #plotting
+    plotting_orbital_errors(t, rk4_errors, leapfrog_errors, random_forest_errors)
+    plt.show()
+
+if __name__ == "__main__":
+    main()
