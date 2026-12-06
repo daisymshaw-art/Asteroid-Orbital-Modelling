@@ -1,11 +1,11 @@
 
 from pathlib import Path
+import pandas as pd
 
 import numpy as np
 from matplotlib import pyplot as plt
 
 import config
-from data_generation.generate_data import load_comparison_data
 from numerical_methods import leapfrog, rk4
 
 
@@ -94,7 +94,7 @@ def plot_orbital_comparisons(t, trajectories, period, asteroid_id,
 
 
 def main():
-    data = load_comparison_data()
+    data =  pd.read_csv("datasets/comparison_data.csv")
     t = data["t"].to_numpy()
     dt = t[1] - t[0]
 
