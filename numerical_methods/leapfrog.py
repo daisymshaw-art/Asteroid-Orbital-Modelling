@@ -59,7 +59,7 @@ def compute_trajectory(u0, dt, timestamps, return_steps=False):
     #main loop
     for i in range(1, Nt):
         interval = timestamps[i] - timestamps[i-1]
-        n_steps = int(np.ceil(interval / dt))
+        n_steps = int(np.ceil(interval / dt)) #keeps each of the steps at or below dt
         step = interval / n_steps
 
         for j in range(n_steps):
