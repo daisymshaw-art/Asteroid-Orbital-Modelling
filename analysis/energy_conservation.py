@@ -123,7 +123,7 @@ def plot(x, y, vx, vy, timestamps):
     axes[1,1].set_title("Relative Momentum Deviation")
     axes[1,1].grid()
 
-    plt.tight_layout
+    plt.tight_layout()
     plt.show()
     
 def deviations(x, y, vx, vy, timestamps):
@@ -199,7 +199,7 @@ def energy_comp(x_kep, y_kep, vx_kep, vy_kep, x_rk4, y_rk4, vx_rk4, vy_rk4, x_fr
     fig.supylabel("Relative Energy Change")
     fig.suptitle("Specific Energy Conservation")
 
-    plt.tight_layout
+    plt.tight_layout()
     plt.show()
     
 def momentum_comp(x_kep, y_kep, vx_kep, vy_kep, x_rk4, y_rk4, vx_rk4, vy_rk4, x_frog, y_frog, vx_frog, vy_frog, x_forest, y_forest, vx_forest, vy_forest, timestamps):
@@ -244,5 +244,5 @@ def momentum_comp(x_kep, y_kep, vx_kep, vy_kep, x_rk4, y_rk4, vx_rk4, vy_rk4, x_
     fig.supylabel("Relative Angular Momentum Change")
     fig.suptitle("Specific Angular Momentum Conservation")
 
-    plt.tight_layout
+    plt.tight_layout()
     plt.show()
