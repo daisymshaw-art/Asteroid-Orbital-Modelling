@@ -73,8 +73,6 @@ The main difference between RK4 and leapfrog integrators is that leapfrog is sym
 
 ### Running our code
 
-The final results can be got from running the main.py file.
-
 The generate_data.py file should not be ran again as will create identical data sets. These datasets can be downloaded from the releases. v0.1.0 contains the all four datasets.
 
 comparison_data.csv should never be shown to the machine learning until the final main file is ran.
@@ -84,3 +82,11 @@ training_data.csv is the dataset used for training the machine learning.
 testing_data.csv is the dataset used for testing the machine learning and should not be shown to it prior to testing.
 
 synthetic_data.csv is a copy of the whole dataset for backup.
+
+
+The train_model.py creates a file called random_forest_model.joblib which is needed for the main file but cannot be added to the files alonedue to size
+
+There are some steps that need to be taken to run the code:
+- Download the above .csv files and put them into the datasets folder
+- run the tran_model.py file (which provides the random_forest_model.joblib file) (python -m machine_learning.train_model)
+- run the main.py file (python -m main)
