@@ -96,12 +96,12 @@ def calculate_orbital_errors(comparison, predictions):
     delta_v = v_model - v_ref
 
     deltas = {
-        "delta x": delta_x,
-        "delta y": delta_y,
-        "delta vx": delta_vx,
-        "delta vy": delta_vy,
-        "delta r": delta_r,
-        "delta v": delta_v
+        "Delta x": delta_x,
+        "Delta y": delta_y,
+        "Delta vx": delta_vx,
+        "Delta vy": delta_vy,
+        "Delta r": delta_r,
+        "Delta v": delta_v
     }
 
     return deltas
@@ -121,15 +121,21 @@ def plotting_orbital_errors(time, rk4_errors, leapfrog_errors, random_forest_err
         plt.figure()
 
         for model_name, errors in model_errors.items():
-            plt.plot(time, errors[deltas], label = model_name)
+            if model_name == "RK4":
+                plt.plot(time, errors[deltas], label = model_name, linestyle = '-', zorder = 3, color = 'red')
+            elif model_name == "leapfrog":
+                plt.plot(time, errors[deltas], label = model_name, linestyle = '--', zorder = 4, color = "green")
+            else:
+                plt.plot(time, errors[deltas], label = model_name, linestyle = '--', zorder = 2, color = 'brown')
 
         plt.xlabel("Time")
         plt.ylabel(deltas)
         plt.title(f"{deltas} against time")
         plt.legend()
+        plt.savefig(f"{deltas.replace('', '_')}.png", dpi = 300, bbox_inches = "tight")
 
 
-def main():
+def plot_all_errors(time, trajectories):
     data = pd.read_csv("datasets/comparison_data.csv")
     t = data["t"].to_numpy()
     dt = t[1] - t[0]
@@ -138,13 +144,13 @@ def main():
     u0 = data[["x0", "y0", "vx0", "vy0"]].iloc[0].to_numpy(dtype=float)
 
     #Keplar
-    comparison = data[["x", "y", "vx", "vy"]].to_numpy(dtype=float)
+    comparison = np.asarray(trajectories["Kepler"]).T
 
-    rk4_predictions = rk4.compute_trajectory(u0, dt, t).T
-    leapfrog_predictions = leapfrog.compute_trajectory(u0, dt, t).T
-    random_forest_model = joblib.load("random_forest_model.joblib")
-    X_rf = data[["x0", "y0", "vx0", "vy0", "t"]]
-    random_forest_predictions = random_forest_model.predict(X_rf)
+    rk4_predictions = np.asarray(trajectories["RK4"]).T
+    leapfrog_predictions = np.asarray(trajectories["Leapfrog"]).T
+    #random_forest_model = joblib.load("random_forest_model.joblib")
+    #X_rf = data[["x0", "y0", "vx0", "vy0", "t"]]
+    random_forest_predictions = np.asarray(trajectories["Random forest"]).T
 
     #calculating errors
     rk4_errors = calculate_orbital_errors(comparison, rk4_predictions)
@@ -157,6 +163,3 @@ def main():
     #plotting
     plotting_orbital_errors(t, rk4_errors, leapfrog_errors, random_forest_errors)
     plt.show()
-
-if __name__ == "__main__":
-    main()
