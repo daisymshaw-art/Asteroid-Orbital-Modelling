@@ -1,11 +1,11 @@
-
+import joblib
 from pathlib import Path
+import pandas as pd
 
 import numpy as np
 from matplotlib import pyplot as plt
 
 import config
-from data_generation.generate_data import load_comparison_data
 from numerical_methods import leapfrog, rk4
 
 
@@ -28,6 +28,7 @@ def plot_orbital_comparisons(t, trajectories, period, asteroid_id,
         "Leapfrog": dict(color="green", linestyle="none", marker="x",
                          markersize=5, markerfacecolor="none"),
         "RK4": dict(color="red", linestyle="none", marker="x", markersize=5),
+        "Random forest": dict(color="brown", linestyle="--", linewidth=1.5),
     }
 
     def plot_method(ax, horizontal, vertical, method):
@@ -41,11 +42,10 @@ def plot_orbital_comparisons(t, trajectories, period, asteroid_id,
         for ax in axes:
             ax.grid(alpha=0.22)
             ax.set_axisbelow(True)
-        axes[0].legend(loc="best", framealpha=0.95)
-        fig.text(0.5, 0.02, f"Asteroid {asteroid_id}   •   Integration step {(t[1]-t[0]):g} d   •   Numerical methods shown with sampled markers",
-                 ha="center", fontsize=9)
+        axes[0].legend(loc="center left", bbox_to_anchor=(1.02, 0.5), frameon=False)
         fig.tight_layout(rect=(0, 0.06, 1, 0.95))
         fig.savefig(output_dir / filename, dpi=160)
+        fig.savefig((output_dir / filename).with_suffix(".svg"), bbox_inches="tight")
 
     #ends the first plot at exactly one period
     for end, title, filename in [
@@ -94,7 +94,7 @@ def plot_orbital_comparisons(t, trajectories, period, asteroid_id,
 
 
 def main():
-    data = load_comparison_data()
+    data =  pd.read_csv("datasets/comparison_data.csv")
     t = data["t"].to_numpy()
     dt = t[1] - t[0]
 
@@ -104,6 +104,14 @@ def main():
         "Leapfrog": leapfrog.compute_trajectory(u0, dt, t),
         "RK4": rk4.compute_trajectory(u0, dt, t),
     }
+
+    model = joblib.load("random_forest_model.joblib")
+    features = data[["x0", "y0", "vx0", "vy0", "t"]]
+    trajectories["Random forest"] = model.predict(features).T
+
+    dx, dy = trajectories["Random forest"][:2, 1:] - trajectories["Kepler"][:2, 1:]
+    rmse_km = np.sqrt(np.mean(dx**2 + dy**2)) * config.au / 1000
+    print(f"Random forest position RMSE: {rmse_km:,.2f} km")
 
     a = data["a"].iloc[0]
     period = 2 * np.pi * np.sqrt(a**3 / config.GM_sun)
