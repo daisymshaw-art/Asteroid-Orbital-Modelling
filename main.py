@@ -2,82 +2,73 @@ import numpy as np
 import pandas as pd
 from matplotlib import pyplot as plt
 import config
+import joblib
 
 # in code libraries
-from numerical_methods import rk4
+from numerical_methods import rk4, leapfrog
 from analysis import energy_conservation as ec
+from analysis.orbital_comparisons import plot_orbital_comparisons
+#from analysis import plot_all_errors as errors
 
-def orbital_period_calc(comparison_data):
-    '''
-    Calculates the orbital period of a given asteroid
-
-    Parameters: comparison_data
-        comparison_data: the dataset containing the trajectory of the asteroid used for comparison
-        
-    Returns: orbital_period
-        orbital_period: the orbital period of the asteroid (days)
-    '''
-    # extract semi major axis
-    a = comparison_data["a"].to_numpy()
-
-    orbital_period = 2 * np.pi * (np.sqrt(a**3 / config.GM_sun))
-
-    return orbital_period
+# main
 
 def main():
-    # PLACEHOLDER??? WOULD REPLACE WITH STANDARD PLOTS LATER FROM FINAL_PLOTS.PY
-    # BELOW IS EXAMPLES OF COMPARING RK4 TO COMPARISON ASTEROID FOR ONE ORBIT OR THE FULL 550 SAMPLING PERIOD
-    # LATER WOULD GENERATE ALL THE PLOTS COMPARING ALL OF THE METHODS
+        '''
+        Generates the final comparison plots for the reserved asteroid.
+        '''
 
+        # Load comparison asteroid
+        data = pd.read_csv("datasets/comparison_data.csv")
 
-    # loading the comparison data for the main comparisons
-    # load comparison data file
-    comparison_data = pd.read_csv("datasets/comparison_data.csv")
+        t = data["t"].to_numpy()
+        dt = t[1] - t[0]
 
-    # get timestamps for mask
-    timestamps = comparison_data["t"].to_numpy()
+        u0 = data[["x0", "y0", "vx0", "vy0"]].iloc[0].to_numpy()
 
-    # get orbital period
-    orbital_period = orbital_period_calc(comparison_data)
-    orbit_mask = timestamps <= orbital_period
+        # Load the Random Forest Model
+        model = joblib.load("random_forest_model.joblib")
+        features = data[["x0", "y0", "vx0", "vy0", "t"]]
 
-    print(f"Orbital Period: {orbital_period} days")
+        # Generate the trajectories for each method
+        trajectories = {
+                "Kepler": data[["x", "y", "vx", "vy"]].to_numpy().T,
+                "Leapfrog": leapfrog.compute_trajectory(u0, dt, t),
+                "RK4": rk4.compute_trajectory(u0, dt, t),
+                "Random forest": model.predict(features).T
+        }
 
-    # get position data for plotting
-    x_comparison = comparison_data["x"].to_numpy()
-    y_comparison = comparison_data["y"].to_numpy()
+        # Calcualate orbital period
+        a = data["a"].iloc[0]
+        period = 2 * np.pi * np.sqrt(a**3 / config.GM_sun)  
+        asteroid_id = data["asteroid_id"].iloc[0]
 
-    # run rk4 and extract positions for plot
-    rk4_trajectory = rk4.rk4_main()
-    x_rk4 = rk4_trajectory[0, :]
-    y_rk4 = rk4_trajectory[1, :]
+        # Generate comparison plots
+        plot_orbital_comparisons(t, trajectories, period, asteroid_id)
 
-    # plot rk4 vs comparison (control) (550 days)
-    plt.figure(figsize=(8,8))
-    plt.plot(x_rk4, y_rk4, label="RK4 Asteroid Trajectory", color="blue", zorder=1)
-    plt.plot(x_comparison, y_comparison, label="Keplerian Asteroid Trajectory", linestyle="--", color="red", zorder=2)
-    plt.scatter(0,0, label="Sun", marker="*", s = 300, color="orange", zorder=3)
-    plt.xlabel("x (AU)")
-    plt.ylabel("y (AU)")
-    plt.title("Comparing RK4 Integration to Keplerian Data Over the Full 550 Day Sampling Period")
-    plt.axis("equal")
-    plt.grid()
-    plt.legend(loc="upper right")
-    plt.show()
+        # compare relative energy conservation
+        # * unpacks x, y, vx, vy for each method into the function
 
-    # plot rk4 vs comparison (control) (one orbit)
-    plt.figure(figsize=(8,8))
-    plt.plot(x_rk4[orbit_mask], y_rk4[orbit_mask], label="RK4 Asteroid Trajectory", color="blue", zorder=1)
-    plt.plot(x_comparison[orbit_mask], y_comparison[orbit_mask], label="Keplerian Asteroid Trajectory", linestyle="--", color="red", zorder=2)
-    plt.scatter(0,0, label="Sun", marker="*", s = 300, color="orange", zorder=3)
-    plt.xlabel("x (AU)")
-    plt.ylabel("y (AU)")
-    plt.title("Comparing RK4 Integration to Keplerian Data Over One Full Orbit")
-    plt.axis("equal")
-    plt.grid()
-    plt.legend(loc="upper right")
-    plt.show()
+        ec.energy_comp(
+                *trajectories["Kepler"],
+                *trajectories["Leapfrog"],
+                *trajectories["RK4"],
+                *trajectories["Random forest"],
+                t
+        )
 
+        # compare relative angular momentum conservation
+        ec.momentum_comp(
+                *trajectories["Kepler"],
+                *trajectories["Leapfrog"],
+                *trajectories["RK4"],
+                *trajectories["Random forest"],
+                t
+        )
+
+        # error comparison plots
+        # DERYN PUT YOUR FINAL ERROR COMPARISON PLOTS HERE
+        
+        plt.show()
 
 if __name__ == "__main__":
         main()
