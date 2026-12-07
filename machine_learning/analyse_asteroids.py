@@ -1,0 +1,268 @@
+'''Analysing the individual astroid data and then the 199'''
+
+
+import numpy as np
+import matplotlib.pyplot as plt
+import pandas as pd
+from pathlib import Path
+
+'''Loading the testing data, saved predictions'''
+
+testing_data = pd.read_csv("datasets/testing_data.csv")
+predicted_outputs = pd.read_csv("test_results/predicted_outputs.csv")
+
+output_variables = ["x", "y", "vx", "vy"] # Predicted position and velocity
+
+output_dir = Path("test_results") # Creating a new folder for this codes result
+output_dir.mkdir(exist_ok=True)
+
+
+'''Store and evaluate each asteroid seperatly'''
+
+asteroid_results = [] # The list
+
+for asteroid_id, asteroid_data in testing_data.groupby("asteroid_id"):
+
+    asteroid_predictions = predicted_outputs.loc[asteroid_data.index]
+
+    results = {"asteroid_id": asteroid_id}
+
+    for output in output_variables:
+
+        actual = asteroid_data[output]
+        predicted = asteroid_predictions[output]
+
+        residuals = actual - predicted
+
+        mean_absol_err = np.mean(np.abs(residuals))# How far away the models prediction from the actual values on avrage.
+        mean_sqr_err = np.mean(residuals**2)# How large the prediction errors -> larger errors are more heavly considered than the avarge
+        root_mean_sqr_err = np.sqrt(mean_sqr_err) # Magnitude of the prediction error
+
+        ss_res = np.sum(residuals**2) # the total square discrepancy between the actual and predicted values
+        ss_tot = np.sum((actual-actual.mean())**2) #Measure total variation in actual values around the mean 
+        r2 = 1- (ss_res/ss_tot) if ss_tot !=0 else np.nan # How well the model explains the variation in the actal astroid data.
+
+        results[f"{output}_MAE"] = mean_absol_err
+        results[f"{output}_MSE"] = mean_sqr_err
+        results[f"{output}_RMSE"] = root_mean_sqr_err
+        results[f"{output}_R2"] = r2
+
+    asteroid_results.append(results)
+
+asteroid_results_df = pd.DataFrame(asteroid_results)
+
+print(asteroid_results_df.head())
+
+
+'''Summary'''
+
+print("\n Individual asteroid performance summary:")
+
+print(asteroid_results_df[["x_R2", "y_R2", "vx_R2", "vy_R2"]].describe()) # Calc mean of 199 individual R2 scores
+
+
+'''Rank astroids by pos error'''
+
+asteroid_results_df["pos_RMSE"] = (asteroid_results_df["x_RMSE"] + asteroid_results_df["y_RMSE"])/2 # General position RMSE from the avrage of x and y RMSE
+rank_asteroids = asteroid_results_df.sort_values("pos_RMSE") #Ranking the pos error - sort from lowest to highest
+
+asteroid_results_df.to_csv(output_dir/"individual_asteroid_calc.csv", index=False) #Save
+
+#Check to see if it worked
+print("\n Best performing astroid:")
+print(rank_asteroids.head())
+
+print("\n Worst performing astroid:")
+print(rank_asteroids.tail())
+
+best_asteroid = rank_asteroids.iloc[0] #First 
+median_asteroid = rank_asteroids.iloc[len(rank_asteroids)//2] # Findes the moddel one
+worst_asteroid = rank_asteroids.iloc[-1] #Last
+
+print("\n Asteroids")
+print("Best:", best_asteroid["asteroid_id"])
+print("Median:", median_asteroid["asteroid_id"])
+print("Worst:", worst_asteroid["asteroid_id"])
+
+selected_asteroids = [
+    int(best_asteroid["asteroid_id"]),
+    int(median_asteroid["asteroid_id"]),
+    int(worst_asteroid["asteroid_id"])
+]
+
+'''Getting the actual and predicted trajectories for these'''
+
+for asteroid_id in selected_asteroids:
+
+    asteroid_data = testing_data[testing_data["asteroid_id"] == asteroid_id]
+
+    asteroid_predictions = predicted_outputs.loc[asteroid_data.index]
+
+    print(f"\nAsteroid ID: {asteroid_id}")
+    print(f"Number of observations: {len(asteroid_data)}")
+
+
+    '''Sort the observations time'''
+    asteroid_data = asteroid_data.sort_values("t")
+    asteroid_predictions = asteroid_predictions.loc[asteroid_data.index]
+
+
+    '''Plot actual and predicted trajectories'''
+
+    plt.figure(figsize=(12,8))
+
+    plt.plot(asteroid_data["x"], asteroid_data["y"], label = "Actual")
+    plt.plot(asteroid_predictions["x"], asteroid_predictions["y"], linestyle = "--", label = "Predicted")
+
+    plt.xlabel("X pos")
+    plt.ylabel("Y pos")
+    plt.title(f"Actual Vs Predicted Trajectories - Asteroid {asteroid_id}")
+
+    plt.legend()
+    plt.grid(alpha = 0.3)
+    plt.axis("equal")
+    plt.tight_layout()
+
+    plt.savefig(output_dir / f"trajectory_asteroid_{asteroid_id}.png", dpi =300) #Saves each plot into the test results foldwer
+    plt.show()
+    plt.close() # Closes the complete fig
+
+
+    '''Residuals over time plot'''
+    fig, axes = plt.subplots(2, 2, figsize=(12,8))
+
+    for i, output in enumerate(output_variables):
+
+        ax = axes.flat[i]
+
+        residuals = (asteroid_data[output] - asteroid_predictions[output])
+
+        ax.scatter(asteroid_data["t"], residuals, s=8, alpha = 0.5) # Residuals vs time plots
+
+        ax.axhline( y=0, color = "hotpink", linestyle = "--", label = "Zero residual") # Refrence line
+
+        ax.set_xlabel("Time")
+        ax.set_ylabel("Residual")
+        ax.set_title(f"{output.upper()} Residuals Vs Time")
+        ax.legend()
+
+    fig.suptitle(f"Residual Analysis Over Time - Asteroid {asteroid_id}")
+
+    plt.tight_layout()
+
+    plt.savefig(output_dir / f"residuals_over_time_{asteroid_id}.png", dpi = 300)
+
+    plt.show()
+    plt.close(fig)
+
+
+'''MAE over time for all asteroids'''
+
+absolute_error = pd.DataFrame()
+
+absolute_error["t"] = testing_data["t"]
+
+for output in output_variables:
+
+    absolute_error[output] = np.abs(testing_data[output]-predicted_outputs[output])
+
+
+mean_err_over_time = absolute_error.groupby("t")[output_variables].mean() # Calc mean err at each time sample
+
+mean_err_over_time.to_csv(output_dir/"mean_err_over_time.csv") #Save
+
+
+'''Plot MAE vs time'''
+
+fig, axes = plt.subplots(2, 2, figsize=(12,8))
+
+for i, output in enumerate(output_variables):
+
+    ax = axes.flat[i]
+
+    ax.plot(mean_err_over_time.index, mean_err_over_time[output])
+
+    ax.set_xlabel("Time")
+    ax.set_ylabel("Mean Absolute Error")
+    ax.set_title(f"{output.upper()} Mean Absolute Error over Time")
+
+fig.suptitle(f"Mean Absolute Prediction Error Across All 199")
+
+plt.tight_layout()
+
+plt.savefig(output_dir / f"mean_err_over_time.png", dpi = 300)
+
+plt.show()
+plt.close(fig)
+
+
+''' Just a test to see if it works or X - it does
+
+Heat maps
+
+absolute_x_err = np.abs(testing_data["x"] - predicted_outputs["x"]) #Calc the absolute error on x pos
+heat_data = pd.DataFrame({"asteroid_id": testing_data["asteroid_id"], "t": testing_data["t"], "absolute_error": absolute_x_err}) #Table
+
+
+Asteroid Vs time matrix
+
+heat_matrix = heat_data.pivot(index = "asteroid_id", columns = "t", values="absolute_error")
+
+print("\nHeatmap matrix shape:")
+print(heat_matrix.shape) #Check
+
+
+Plotting heatmap
+
+plt.figure(figsize=(12,8))
+
+plt.imshow(heat_matrix, aspect="auto", origin="lower", cmap="viridis")
+
+plt.colorbar(label = "Absolute X pos error")
+
+plt.xlabel("Time")
+plt.ylabel("Asteroid")
+plt.title("X Position Prediction Error Across the 199 Asteroids")
+
+plt.tight_layout()
+
+plt.savefig(output_dir/"heatmao_x_error.png", dpi = 300) # Save
+
+plt.show()
+plt.close() '''
+
+
+'''Heat maps'''
+heat_matrices = {}
+
+for output in output_variables:
+    absolute_x_err = np.abs(testing_data[output] - predicted_outputs[output]) #Calc the absolute error for prediction
+    heat_data = pd.DataFrame({"asteroid_id": testing_data["asteroid_id"], "t": testing_data["t"], "absolute_error": absolute_x_err}) #Table
+
+    heat_matrix = heat_data.pivot(index = "asteroid_id", columns = "t", values="absolute_error") # Turn into matrix of erros for the map
+
+    heat_matrices[output] = heat_matrix # Store
+
+fig, axes = plt.subplots(2,2, figsize = (12,8))
+
+for i, output in enumerate(output_variables):
+
+    ax = axes.flat[i]
+
+
+    heatmap = ax.imshow(heat_matrices[output], aspect="auto", origin="lower", cmap="viridis")
+
+    fig.colorbar(heatmap, ax=ax, label = f"Absolute {output.upper()} error")
+
+    ax.set_xlabel("Time")
+    ax.set_ylabel("Asteroid")
+    ax.set_title(f"{output.upper()} Prediction Error Across the 199 Asteroids")
+
+fig.suptitle("Prediction error across the 199 astroids over time")
+
+plt.tight_layout()
+
+plt.savefig(output_dir/ f"heatmap_error.png", dpi = 300) # Save
+
+plt.show()
+plt.close(fig)
