@@ -222,29 +222,21 @@ def momentum_comp(x_kep, y_kep, vx_kep, vy_kep, x_rk4, y_rk4, vx_rk4, vy_rk4, x_
     
     axes[0,0].plot(timestamps, momentum_deviation_kep, color="blue")
     axes[0,0].plot(timestamps, initial_momentum_kep, linestyle='--', color='black')
-    axes[0,0].set_xlabel("Time (days)")
-    axes[0,0].set_ylabel("Momentum deviation from the initial momentum value")
     axes[0,0].set_title("Kepler")
     axes[0,0].grid()
     
     axes[1,0].plot(timestamps, momentum_deviation_rk4, color="red")
     axes[1,0].plot(timestamps, initial_momentum_rk4, linestyle='--', color='black')
-    axes[1,0].set_xlabel("Time (days)")
-    axes[1,0].set_ylabel("Momentum deviation from the initial momentum value")
     axes[1,0].set_title("RK4")
     axes[1,0].grid()
     
     axes[0,1].plot(timestamps, momentum_deviation_frog, color="green")
     axes[0,1].plot(timestamps, initial_momentum_frog, linestyle='--', color='black')
-    axes[0,1].set_xlabel("Time (days)")
-    axes[0,1].set_ylabel("Momentum deviation from the initial momentum value")
     axes[0,1].set_title("Leapfrog")
     axes[0,1].grid()
     
     axes[1,1].plot(timestamps, momentum_deviation_forest, color="orange")
     axes[1,1].plot(timestamps, initial_momentum_forest, linestyle='--', color='black')
-    axes[1,1].set_xlabel("Time (days)")
-    axes[1,1].set_ylabel("Momentum deviation from the initial momentum value")
     axes[1,1].set_title("Random Forest Regression")
     axes[1,1].grid()
 
