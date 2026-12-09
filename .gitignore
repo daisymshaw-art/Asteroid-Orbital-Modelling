@@ -226,4 +226,7 @@ __marimo__/
 *.csv
 
 # ignore random forest
-*.joblib
+*.joblibrandom_forest_model.joblib.zip
+
+random_forest_model.joblib
+random_forest_model.joblib.zip
