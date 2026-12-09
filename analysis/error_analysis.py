@@ -109,6 +109,15 @@ def calculate_orbital_errors(comparison, predictions):
 def plotting_orbital_errors(time, rk4_errors, leapfrog_errors, random_forest_errors):
     '''
     Creating plots of errors for all three models
+
+    Parameters:
+        time:
+        rk4_errors:
+        leapfrog_errors:
+        random_forest_errors:
+
+    Returns:
+        Six plots of errors from each value, each model is plotted on the same graph
     '''
 
     model_errors = {
@@ -136,6 +145,16 @@ def plotting_orbital_errors(time, rk4_errors, leapfrog_errors, random_forest_err
 
 
 def plot_all_errors(time, trajectories):
+    '''
+    Takes each function to work out errors, compare the models, and plots graphs
+
+    Parameters:
+        time: time from dataset
+        trajectories: trajectories of each model
+
+    Returns:
+        Six plots of errors from each value, each model is plotted on the same graph
+    '''
     data = pd.read_csv("datasets/comparison_data.csv")
     t = data["t"].to_numpy()
     dt = t[1] - t[0]
@@ -143,13 +162,12 @@ def plot_all_errors(time, trajectories):
     #initial conditions
     u0 = data[["x0", "y0", "vx0", "vy0"]].iloc[0].to_numpy(dtype=float)
 
-    #Keplar
+    #Kepler
     comparison = np.asarray(trajectories["Kepler"]).T
 
+    #using trajectories to make predictions of each model
     rk4_predictions = np.asarray(trajectories["RK4"]).T
     leapfrog_predictions = np.asarray(trajectories["Leapfrog"]).T
-    #random_forest_model = joblib.load("random_forest_model.joblib")
-    #X_rf = data[["x0", "y0", "vx0", "vy0", "t"]]
     random_forest_predictions = np.asarray(trajectories["Random forest"]).T
 
     #calculating errors
