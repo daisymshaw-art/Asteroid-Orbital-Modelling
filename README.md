@@ -2,6 +2,26 @@
 
 This project looks at using and comparing different numerical methods for calculating near-circular orbits of asteroids around the Sun. We look at using the fourth-order Runge-Kutta (RK4) method, the leapfrog method, and random forest regression using synthetic data.
 
+### Running our code
+
+The results from the project can be got from running the main.py file. Any extra plots can be got from the individual testing files in the various folders.
+
+The following datasets are generated in main and will be put into the datasets folder:
+- comparison_data.csv should never be shown to the machine learning until the final main file is ran.
+- training_data.csv is the dataset used for training the machine learning.
+- testing_data.csv is the dataset used for testing the machine learning and should not be shown to it prior to testing.
+- synthetic_data.csv is a copy of the whole dataset for backup.
+
+### Contributions
+
+Deryn Ainsworth - Implementing and optimising the random forest regression model, final error analysis
+Faye Davidson - Testing the random forest regression model
+Louise Luker - Scientific background research, energy and momentum conservation
+Alex Radrizzani Pinero - Leapfrog implementation, final comparison plots
+Daisy Shaw - Generating the synthetic dataset, RK4 implementation, final compilation in main.py
+
+## Background Information
+
 ### Asteroid Orbits
 
 Most asteroids orbit the Sun in the asteroid belt between Mars and Jupiter. Some, called near-Earth asteroids, pass much closer to Earth. In this project, we look at ones that would be classed as near-Earth asteroids which orbit with a perihelion distance q of less than 1.3 AU. Since the orbits we are looking at are near-circular (e is close to zero), we can approximate q to the semi-major axis as $q=(1-e)$. This gave us a maximum a value of 1.3 AU when generating the simulation data.
@@ -19,10 +39,6 @@ The models in this project follow many assumptions. We assume:
 - No forces other than gravity act on the asteroids
 
 These assumptions make the model relatively simple, however they do give a good starting point for making more detailed and realistic models in the future which would be needed to calculate accurate orbits for real-life asteroids.
-
-### Data-Generation of Synthetic Orbits
-
-
 
 ### Fourth-Order Runge-Kutta (RK4)
 
@@ -65,28 +81,12 @@ This is used as it is a symplectic integrator implying that it conserves energy,
 
 ### Random Forest Regression
 
-Write here about ml
+The random forest model ​uses multiple decision trees to predict the future positions and velocities of asteroids​. This project uses a random forest regression model as the data is continuous
 
 ### Theoretical Comparison
 
 The main difference between RK4 and leapfrog integrators is that leapfrog is symplectic and RK4 is not. In the short-term, RK4 is more accurate as it samples four times per step. However, as time goes on the energy in the system can drift. Although the four steps make it far more accurate, it costs more somputationally. This makes RK4 good for shorter simulations, or ones with non-conservative forces. Since leapfrog is symplectic, energy is conserved making it a good choice for a longer system, like ours. RK4 is more accurate in the short-term, however leapfrog is better for systems like ours than run over a long time and have bounded energy.
 
-### Running our code
-
-The generate_data.py file should not be ran again as will create identical data sets. These datasets can be downloaded from the releases. v0.1.0 contains the all four datasets.
-
-comparison_data.csv should never be shown to the machine learning until the final main file is ran.
-
-training_data.csv is the dataset used for training the machine learning.
-
-testing_data.csv is the dataset used for testing the machine learning and should not be shown to it prior to testing.
-
-synthetic_data.csv is a copy of the whole dataset for backup.
 
 
-The train_model.py creates a file called random_forest_model.joblib which is needed for the main file but cannot be added to the files alonedue to size
 
-There are some steps that need to be taken to run the code:
-- Download the above .csv files and put them into the datasets folder
-- run the tran_model.py file (which provides the random_forest_model.joblib file) (python -m machine_learning.train_model)
-- run the main.py file (python -m main)
