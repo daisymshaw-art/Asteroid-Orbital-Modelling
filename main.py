@@ -17,8 +17,11 @@ from data_generation import generate_data
 
 def main():
         '''
-        Generates the asteroid data and ML model.
+        Generates the asteroid data and ML model if it does not alredy exist.
+        Produces some machine learning testing plots.
+        Calculates the trajectories for the reserved asteroid inital parameters for each model.
         Generates the final comparison plots for the reserved asteroid.
+        Generates error plots.
         '''
 
         print()
@@ -47,12 +50,19 @@ def main():
         # ML Model training if it already does not exist
         if not Path("random_forest_model.joblib").exists():
                 print("Training Random Forest Model...")
+                print("Note: This may take a while. You are waiting for two terminal outputs as an indication that it is finished!")
                 from machine_learning import train_model
 
         else:
                 print("Random Forest Model already exists.")
 
         print()
+
+        # ML Model Testing Plots
+        print("Generating ML model testing plots to evaluate the model...")
+        print()
+
+        # FAYE CODE HERE
 
 
         print("Loading data and calculating model trajectories...")
@@ -79,7 +89,7 @@ def main():
         }
 
 
-        # Calcualate orbital period
+        # Calculate orbital period
         a = data["a"].iloc[0]
         period = 2 * np.pi * np.sqrt(a**3 / config.GM_sun)  
         asteroid_id = data["asteroid_id"].iloc[0]
