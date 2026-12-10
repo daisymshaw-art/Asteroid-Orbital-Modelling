@@ -264,41 +264,6 @@ plt.savefig(output_dir / f"mean_err_over_time.png", dpi = 300)
 plt.close(fig)
 
 
-''' Just a test to see if it works or X - it does
-
-Heat maps
-
-absolute_x_err = np.abs(testing_data["x"] - predicted_outputs["x"]) #Calc the absolute error on x pos
-heat_data = pd.DataFrame({"asteroid_id": testing_data["asteroid_id"], "t": testing_data["t"], "absolute_error": absolute_x_err}) #Table
-
-
-Asteroid Vs time matrix
-
-heat_matrix = heat_data.pivot(index = "asteroid_id", columns = "t", values="absolute_error")
-
-print("\nHeatmap matrix shape:")
-print(heat_matrix.shape) #Check
-
-
-Plotting heatmap
-
-plt.figure(figsize=(12,8))
-
-plt.imshow(heat_matrix, aspect="auto", origin="lower", cmap="viridis")
-
-plt.colorbar(label = "Absolute X pos error")
-
-plt.xlabel("Time")
-plt.ylabel("Asteroid")
-plt.title("X Position Prediction Error Across the 199 Asteroids")
-
-plt.tight_layout()
-
-plt.savefig(output_dir/"heatmao_x_error.png", dpi = 300) # Save
-
-plt.show()
-plt.close() '''
-
 
 '''Heat maps'''
 heat_matrices = {}
