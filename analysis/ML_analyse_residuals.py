@@ -10,10 +10,9 @@ from pathlib import Path
 '''Loading the testing data and saved predictions'''
 
 testing_data = pd.read_csv("datasets/testing_data.csv")
-predicted_outputs = pd.read_csv("test_results/predicted_outputs.csv")
-
-output_dir = Path("test_results")
-output_dir.mkdir(exist_ok=True)
+predicted_outputs = pd.read_csv("results/ML_test_results/predicted_outputs.csv")
+output_dir = Path("results/ML_test_results")
+output_dir.mkdir(parents=True, exist_ok=True)
 
 output_variables = ["x", "y", "vx", "vy"] # Predicted position and velocity
 
