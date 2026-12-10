@@ -258,7 +258,7 @@ def generate_trajectory(asteroid_id, a, e, omega, M0, timestamps):
 
 def generate_dataset(num_asteroids, timestamps, rng):
     '''
-    Generates a dataset by repeating the trajectory calculations for 100 randomly generated asteroids.
+    Generates a dataset by repeating the trajectory calculations for 1000 randomly generated asteroids.
 
     Parameters: num_asteroids, timestamps, rng
         num_asteroids: the number of asteroids to generate

@@ -5,6 +5,9 @@ This project looks at using and comparing different numerical methods for calcul
 ### Running our code
 
 The results from the project can be got from running the main.py file. Any extra plots can be got from the individual testing files in the various folders.
+In the terminal:
+    Windows: python -m main
+    Mac: python3 -m main
 
 The following datasets are generated in main and will be put into the datasets folder:
 - comparison_data.csv should never be shown to the machine learning until the final main file is ran.
