@@ -1,3 +1,8 @@
+'''Generates the orbiatl comparison plots for the reserved asteroid using keplerian, Leapfrog, RK4 and RF trajectories.
+
+Plots are saved in the results/ orbital_comparisons folder.
+'''
+
 import joblib
 from pathlib import Path
 import pandas as pd
@@ -12,6 +17,8 @@ from numerical_methods import leapfrog, rk4
 def plot_orbital_comparisons(t, trajectories, period, asteroid_id,
                              output_dir="results/orbital_comparisons"):
     """Plots Kepler, leapfrog and RK4 states"""
+
+    #Creates the output folder and detimines the time range for plotting
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
     t = np.asarray(t, dtype=float)
@@ -94,6 +101,8 @@ def plot_orbital_comparisons(t, trajectories, period, asteroid_id,
 
 
 def main():
+
+    '''Loads the comparison asteroid, generate trajectories and produces comparison plots.'''
     data =  pd.read_csv("datasets/comparison_data.csv")
     t = data["t"].to_numpy()
     dt = t[1] - t[0]
