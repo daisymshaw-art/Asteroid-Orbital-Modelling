@@ -24,6 +24,8 @@ Project uses the following packages:
     - Scikit-learn
     - Joblib
     - SciPy
+    - Config
+    - Pathlib
 
 ### Installing the packages
 In the terminal:
