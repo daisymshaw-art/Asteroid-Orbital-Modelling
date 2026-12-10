@@ -12,6 +12,7 @@ from analysis.orbital_comparisons import plot_orbital_comparisons
 from data_generation import generate_data
 
 #from analysis import plot_all_errors as errors
+from analysis.error_analysis import plot_all_errors
 
 # main
 
@@ -154,7 +155,8 @@ def main():
 
 
         # error comparison plots
-        # DERYN PUT YOUR FINAL ERROR COMPARISON PLOTS HERE
+        #Kepler reference
+        plot_all_errors(t, trajectories)
         
         plt.show()
 
