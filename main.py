@@ -70,7 +70,7 @@ def main():
         metrics = pd.read_csv("results/ML_test_results/performance_metrics.csv")
 
         #Display the overall testng performance 
-        print("Random F;orest Testing Performance")
+        print("Random Forest Testing Performance")
         print("-"*58)
         print(metrics.to_string(index=False))
         print("-"*58)
