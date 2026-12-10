@@ -1,3 +1,12 @@
+'''Implements the leapfrog integration method for simulating asteroid orbits around the Sun under Newtons gravitational acceleration.
+
+Model calcs gravitational acceleration from asteroid pos, initialises orbital conditions using either the reserved comparison dataset or a synthetic example, and finds orbital trajectories using the kick-drift-kick process.
+
+It reutrns asteroid pos and vel at the output times, with an optional output containing the state after every integration step.
+
+The implamentation is used by the main program and the numerical testing scripts to look into orbital behaviour and compare the results.
+'''
+
 import numpy as np
 import pandas as pd
 from pathlib import Path

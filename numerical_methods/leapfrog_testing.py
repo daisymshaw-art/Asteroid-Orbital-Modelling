@@ -1,3 +1,12 @@
+''' Tests the accuracy and conservation properties of the leapfrog orbital intigrator by comparing its simulated trajectory against an analytical Kepler orbit.
+
+This evaluates how chnaging the timestep affects the positions accuracy, energy conservation and angular momentum conservation. It calcs the pos RMSE, final pos error and max relative changes in energy and angular momentum, and makes plots compairing the numerical trajectory with the Kepler rederence solution.
+
+The results are used to assess the accuracy and long-tern behaviour of the leapfrog method.
+
+'''
+
+
 import numpy as np
 import pandas as pd
 from matplotlib import pyplot as plt
