@@ -24,7 +24,7 @@ Daisy Shaw - Generating the synthetic dataset, RK4 implementation, final compila
 
 ### Asteroid Orbits
 
-Most asteroids orbit the Sun in the asteroid belt between Mars and Jupiter. Some, called near-Earth asteroids, pass much closer to Earth. In this project, we look at ones that would be classed as near-Earth asteroids which orbit with a perihelion distance q of less than 1.3 AU. Since the orbits we are looking at are near-circular (e is close to zero), we can approximate q to the semi-major axis as $q=(1-e)$. This gave us a maximum a value of 1.3 AU when generating the simulation data.
+Most asteroids orbit the Sun in the asteroid belt between Mars and Jupiter. Some, called near-Earth asteroids, pass much closer to Earth. In this project, we look at ones that would be classed as near-Earth asteroids which orbit with a perihelion distance q of less than 1.3 AU. Since the orbits we are looking at are near-circular (e is close to zero), we can approximate q to the semi-major axis as $q=a(1-e)$. This gave us a maximum a value of 1.3 AU when generating the simulation data.
 
 Modelling asteroid orbits is important for many real world applications. Being able to model the path of an asteroid allows us to see if it will collide with the Earth, allowing for planetary defenses to be used, as well as seeing if they will collide with any objects in orbit around the Earth. It also allows us to better plan space missions that travel even further, as we can check that a panned mission will not intersect with an asteroid. A more accurate model will be far better for all of these applications.
 
