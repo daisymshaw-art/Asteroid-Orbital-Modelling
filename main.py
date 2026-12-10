@@ -63,7 +63,37 @@ def main():
         print("Generating ML model testing plots to evaluate the model...")
         print()
 
-        # FAYE CODE HERE
+
+        '''Random Forest Testing Main Results'''
+
+        #Loading previouslt calc testing performance metrics
+        metrics = pd.read_csv("results/ML_test_results/performance_metrics.csv")
+
+        #Display the overall testng performance 
+        print("Random F;orest Testing Performance")
+        print("-"*58)
+        print(metrics.to_string(index=False))
+        print("-"*58)
+        print()
+
+        # Displays the actual vs predicted plot made form testing
+        actual_vs_predicted = Path("results/ML_test_results/actual_vs_predicted.png")
+
+        if actual_vs_predicted.exists():
+                image = plt.imread(actual_vs_predicted)
+
+                plt.figure(figsize=(12,8))
+                plt.imshow(image)
+
+                plt.axis("off")
+                plt.title("Random Forest: Actual Vs Predicted Testing Results")
+        else:
+                print("Actual Vs Predicted Plot was not found")
+
+        #Futher RFM testing can be found in:
+        #machine_learning/ test_model.py
+        #analysis/ML_analyse_asteroids.py
+        #analysis/ML_analyse_residuals.py
 
 
         print("Loading data and calculating model trajectories...")

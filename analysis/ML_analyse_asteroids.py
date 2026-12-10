@@ -71,6 +71,7 @@ The analysis is sperated as followed:
 
 testing_data = pd.read_csv("datasets/testing_data.csv")
 predicted_outputs = pd.read_csv("results/ML_test_results/predicted_outputs.csv")
+
 if len(testing_data) != len(predicted_outputs):
     raise ValueError("Testing data and Prediction have different no. of rows") # Checks testing and predictions contain the same number of obseravtions
 
@@ -82,7 +83,7 @@ if not (obs_per_asteroid == 551).all():
 output_variables = ["x", "y", "vx", "vy"] # Predicted position and velocity
 
 output_dir = Path("results/ML_test_results")
-output_dir.mkdir(parents=True, exist_ok=True) # Creating a new folder for this codes result
+output_dir.mkdir(parents=True, exist_ok=True)# Creating a new folder for this codes result
 
 
 
@@ -185,7 +186,7 @@ for asteroid_id in selected_asteroids:
 
     plt.xlabel("X pos")
     plt.ylabel("Y pos")
-    plt.title(f"Actual Vs Predicted Trajectories - Asteroid {asteroid_id}")
+    plt.title(f"Actual Vs Predicted Trajectories - Asteroid {asteroid_id} For Random Forest Model")
 
     plt.legend()
     plt.grid(alpha = 0.3)
@@ -212,7 +213,7 @@ for asteroid_id in selected_asteroids:
 
         ax.set_xlabel("Time")
         ax.set_ylabel("Residual")
-        ax.set_title(f"{output.upper()} Residuals Vs Time")
+        ax.set_title(f"{output.upper()} Residuals Vs Time For Random Forest Model")
         ax.legend()
 
     fig.suptitle(f"Residual Analysis Over Time - Asteroid {asteroid_id}")
@@ -252,7 +253,7 @@ for i, output in enumerate(output_variables):
 
     ax.set_xlabel("Time")
     ax.set_ylabel("Mean Absolute Error")
-    ax.set_title(f"{output.upper()} Mean Absolute Error over Time")
+    ax.set_title(f"{output.upper()} Mean Absolute Error over Time For Random Forest Model")
 
 fig.suptitle(f"Mean Absolute Prediction Error Across All 199")
 
@@ -262,7 +263,6 @@ plt.savefig(output_dir / f"mean_err_over_time.png", dpi = 300)
 
 
 plt.close(fig)
-
 
 
 '''Heat maps'''
@@ -289,7 +289,7 @@ for i, output in enumerate(output_variables):
 
     ax.set_xlabel("Time")
     ax.set_ylabel("Asteroid")
-    ax.set_title(f"{output.upper()} Prediction Error Across the 199 Asteroids")
+    ax.set_title(f"{output.upper()} Prediction Error Across the 199 Asteroids For Random Forest Model")
 
 fig.suptitle("Prediction error across the 199 astroids over time")
 
@@ -345,14 +345,14 @@ ax1, ax2 = axes
 ax1.scatter(orbital_data["e"], orbital_data["position_RMSE"], alpha=0.6)
 ax1.set_xlabel("Orbital eccentricity")
 ax1.set_ylabel("position RMSE")
-ax1.set_title("Eccentricity Vs Position Error")
+ax1.set_title("Eccentricity Vs Position Error For Random Forest Model")
 
 ax2.scatter(orbital_data["e"], orbital_data["velocity_RMSE"], alpha=0.6)
 ax2.set_xlabel("Orbital eccentricity")
 ax2.set_ylabel("Velocity RMSE")
-ax2.set_title("Eccentricity Vs Velocity Error")
+ax2.set_title("Eccentricity Vs Velocity Error For Random Forest Model")
 
-fig.suptitle("Prediction error and Eccentricity")
+fig.suptitle("Prediction error and Eccentricity ")
 
 plt.tight_layout()
 

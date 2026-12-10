@@ -164,7 +164,7 @@ for i, output in enumerate(output_variables): #Loops through each output enumera
 
     ax.set_xlabel(f"Actual {output}")
     ax.set_ylabel(f"Predicted {output}")
-    ax.set_title(f"{output}: Actual Vs Predicted")
+    ax.set_title(f"{output}: Actual Vs Predicted for Random Forest Model")
     ax.grid(alpha = 0.3)
 
 plt.tight_layout()
