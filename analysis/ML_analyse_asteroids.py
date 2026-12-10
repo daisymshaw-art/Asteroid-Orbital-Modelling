@@ -71,7 +71,6 @@ The analysis is sperated as followed:
 
 testing_data = pd.read_csv("datasets/testing_data.csv")
 predicted_outputs = pd.read_csv("results/ML_test_results/predicted_outputs.csv")
-
 if len(testing_data) != len(predicted_outputs):
     raise ValueError("Testing data and Prediction have different no. of rows") # Checks testing and predictions contain the same number of obseravtions
 
@@ -83,7 +82,7 @@ if not (obs_per_asteroid == 551).all():
 output_variables = ["x", "y", "vx", "vy"] # Predicted position and velocity
 
 output_dir = Path("results/ML_test_results")
-output_dir.mkdir(parents=True, exist_ok=True)# Creating a new folder for this codes result
+output_dir.mkdir(parents=True, exist_ok=True) # Creating a new folder for this codes result
 
 
 
@@ -155,9 +154,9 @@ print("Median:", median_asteroid["asteroid_id"])
 print("Worst:", worst_asteroid["asteroid_id"])
 
 selected_asteroids = [
-    int(best_asteroid["asteroid_id"]),
-    int(median_asteroid["asteroid_id"]),
-    int(worst_asteroid["asteroid_id"])
+    22,
+    523,
+    878
 ]
 
 '''Getting the actual and predicted trajectories for these'''
@@ -265,6 +264,7 @@ plt.savefig(output_dir / f"mean_err_over_time.png", dpi = 300)
 plt.close(fig)
 
 
+
 '''Heat maps'''
 heat_matrices = {}
 
@@ -352,7 +352,7 @@ ax2.set_xlabel("Orbital eccentricity")
 ax2.set_ylabel("Velocity RMSE")
 ax2.set_title("Eccentricity Vs Velocity Error For Random Forest Model")
 
-fig.suptitle("Prediction error and Eccentricity ")
+fig.suptitle("Prediction error and Eccentricity")
 
 plt.tight_layout()
 
