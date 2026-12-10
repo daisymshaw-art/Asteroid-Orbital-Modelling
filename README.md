@@ -15,7 +15,7 @@ The following datasets are generated in main and will be put into the datasets f
 ### Contributions
 
 Deryn Ainsworth - Implementing and optimising the random forest regression model, final error analysis
-Faye Davidson - Testing the random forest regression model
+Faye Davidson - Testing and analysisng the random forest regression model
 Louise Luker - Scientific background research, energy and momentum conservation
 Alex Radrizzani Pinero - Leapfrog implementation, final comparison plots
 Daisy Shaw - Generating the synthetic dataset, RK4 implementation, final compilation in main.py
