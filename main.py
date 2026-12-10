@@ -101,6 +101,7 @@ def main():
         # Load comparison asteroid
         data = pd.read_csv("datasets/comparison_data.csv")
 
+        # timestamps and time step
         t = data["t"].to_numpy()
         dt = t[1] - t[0]
 
