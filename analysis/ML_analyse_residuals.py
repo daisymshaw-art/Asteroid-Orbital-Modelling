@@ -6,15 +6,85 @@ import matplotlib.pyplot as plt
 import pandas as pd
 from pathlib import Path
 
+
+''' INDIVDUAL ASTEROID PERFORMANCE AND ORBITAL ANALYSIS
+
+Analysises the performance of the RFM across the 199 trajectories.
+
+Unlike test_model.py that tests the overall perforance metrics across testing observations, this analysis looks at how the prediction accuracy varies between individual asteroids and throughout their simulated trajectories.
+
+The analysis is sperated as followed:
+
+1. DATA LOADING AND VALIDATION
+    Loading the independent testing data and saved model predictions. Checks both sets for the same number of observations and verifies that each asteroid has 511 time samples.
+
+2. INDIVIDUAL ASTEROID PERFORMANCE
+    CALCs the MAE, MSE, RMSE and R2 seperatly for each asteroid and for each output x, y, vx and vy.
+
+    Results are stored and saved to individual_asteroid_calc.csv
+
+3. PERFORMANCE SUMMARY AND RANKING
+    Summarises each asteroid r2 values and ranks asteroids according to their avrage pos RMSE.
+
+    The best, median and worst performing asteroids are found. Their results are used to select represntative trajectores for further analysis.
+
+4. ACTUAL AND PREDICTED TRAJECTORIES 
+    Plots the actual and predicted trajectories for the selected asteroid.
+
+    These plots are a visual representation for the agreement betwen the actual and prediced paths.
+
+5. RESIDUALS OVER TIME
+    Calcs and plots residuals for each output variable against sim time for the selected asteroids.
+
+    This helped identified how prediction error changes throughout an individual asteroids trajectory and wether sytematic patterns develop over time.
+
+6. MEAN ABSOLUTE ERROR OVER TIME
+    Calcs the absolute prediction error for every observation and avrages these errors across all 199 asteroids at each time sample.
+
+    Resulting time depedntedt MAEs are saved to mean_err_over_time.csv and plotted for all output variables. This looks at wether model accuracy chnages as the simulation progresses.
+
+7. PREDICTION ERROR HEATMAPS
+    Generates heatmaps showing the absolute prediction error for each asteriod across the simulated time.
+
+    Separate heatmaps are made for x, y, vx and vy. These allow differences in prediction accuracy between asteroids and across  time to be identified.
+
+8. POSITION AND VELOCITY ERROR RELATIONSHIP
+    Looks at the relation between individual asteroid pos and vel prediction errors using Pearson correlation coefficents.
+
+    Aveage pos RMSE and avrage vel RMSE are calculated for each asteroid. Correlations between corresponding pos and vel components are also looked into.
+
+    Correlations results are saved as CSV filed.
+
+9. ORBITAL PARAMETERS AND PREDICTION ACCURACY
+    Looks into wether asteroid semi major axis (a) and eccentricity (e) are related to the prediction errors.
+
+    Orbital parapeters are retrieved from the testing data and linked to each asteroids idividual prediction errors.
+
+    Pearson coeff are calculated to see the relationship between orbital charcteristics and pos and vel RMSE. Scatter plots are generated.
+
+    Analysis keeps the original units (AU and Au/day) and e is dimentionless. 
+
+    All results are saved in the tes_results folder
+'''
+
 '''Loading the testing data, saved predictions'''
 
 testing_data = pd.read_csv("datasets/testing_data.csv")
-predicted_outputs = pd.read_csv("test_results/predicted_outputs.csv")
+predicted_outputs = pd.read_csv("results/ML_test_results/predicted_outputs.csv")
+
+if len(testing_data) != len(predicted_outputs):
+    raise ValueError("Testing data and Prediction have different no. of rows") # Checks testing and predictions contain the same number of obseravtions
+
+obs_per_asteroid = testing_data.groupby("asteroid_id").size()
+if not (obs_per_asteroid == 551).all():
+    raise ValueError("Not all asteroids have 551 observations") # Check each asteroid has 551 observations
+
 
 output_variables = ["x", "y", "vx", "vy"] # Predicted position and velocity
 
-output_dir = Path("test_results") # Creating a new folder for this codes result
-output_dir.mkdir(exist_ok=True)
+output_dir = Path("results/ML_test_results")
+output_dir.mkdir(parents=True, exist_ok=True)# Creating a new folder for this codes result
+
 
 
 '''Store and evaluate each asteroid seperatly'''
@@ -124,7 +194,7 @@ for asteroid_id in selected_asteroids:
     plt.tight_layout()
 
     plt.savefig(output_dir / f"trajectory_asteroid_{asteroid_id}.png", dpi =300) #Saves each plot into the test results foldwer
-    plt.show()
+
     plt.close() # Closes the complete fig
 
 
@@ -152,7 +222,6 @@ for asteroid_id in selected_asteroids:
 
     plt.savefig(output_dir / f"residuals_over_time_{asteroid_id}.png", dpi = 300)
 
-    plt.show()
     plt.close(fig)
 
 
@@ -192,7 +261,7 @@ plt.tight_layout()
 
 plt.savefig(output_dir / f"mean_err_over_time.png", dpi = 300)
 
-plt.show()
+
 plt.close(fig)
 
 
@@ -264,5 +333,66 @@ plt.tight_layout()
 
 plt.savefig(output_dir/ f"heatmap_error.png", dpi = 300) # Save
 
-plt.show()
 plt.close(fig)
+
+
+'''Position and velocity error relationship'''
+
+indiv_results = pd.read_csv(output_dir/ "individual_asteroid_calc.csv") # Individual asteroid performance test
+
+indiv_results["position_RMSE"] = (indiv_results["x_RMSE"] + indiv_results["y_RMSE"])/2 #Calcs avrage pos RMSE
+
+indiv_results["velocity_RMSE"] = (indiv_results["vx_RMSE"] + indiv_results["vy_RMSE"])/2 #Calcs avrage vel RMSE
+
+correlation = indiv_results[["position_RMSE", "velocity_RMSE"]].corr(method = "pearson") # Calc a pearson correlation between pos and vel for all the steroids
+
+print(correlation)
+
+x_correlation = indiv_results["x_RMSE"].corr(indiv_results["vx_RMSE"])
+
+y_correlation = indiv_results["y_RMSE"].corr(indiv_results["vy_RMSE"])
+
+print("x vs vx:", x_correlation)
+print("y vs vy:", y_correlation)
+
+correlation.to_csv(output_dir/"Pos_Vel_correlation.csv") # Save position - velocity correlation 
+
+component_corr = pd.DataFrame({"Comparison": ["x vs vx", "y vs vy"], "Pearson Correlation": [x_correlation, y_correlation]}) # Save individual compinent correlations
+component_corr.to_csv(output_dir/"component_correlations.csv", index=False)
+
+
+'''Orbit parameters and prediction with plots'''
+
+orbital_data = testing_data.groupby("asteroid_id").first()[["a","e"]] # Takes orbital parameters for each asteroid
+
+orbital_data = orbital_data.join(indiv_results.set_index("asteroid_id")[["position_RMSE", "velocity_RMSE"]]) # Joisns the partameters to its prediction errors
+
+orbital_corr = orbital_data[["a", "e", "position_RMSE", "velocity_RMSE"]].corr(method = "pearson") # Pearson correlations between the semi major pos and vel errors, eccentricity ps and vel errors
+
+print("\n Orbital Parameter correlations:")
+print(orbital_corr)
+
+orbital_corr.to_csv(output_dir/"orbital_parameter_correlations.csv") # Save orbital parameter correlation results
+
+fig, axes = plt.subplots(1,2, figsize = (12,8))
+
+ax1, ax2 = axes
+
+ax1.scatter(orbital_data["e"], orbital_data["position_RMSE"], alpha=0.6)
+ax1.set_xlabel("Orbital eccentricity")
+ax1.set_ylabel("position RMSE")
+ax1.set_title("Eccentricity Vs Position Error")
+
+ax2.scatter(orbital_data["e"], orbital_data["velocity_RMSE"], alpha=0.6)
+ax2.set_xlabel("Orbital eccentricity")
+ax2.set_ylabel("Velocity RMSE")
+ax2.set_title("Eccentricity Vs Velocity Error")
+
+fig.suptitle("Prediction error and Eccentricity")
+
+plt.tight_layout()
+
+plt.savefig(output_dir/ f"eccentricity_and_prediction.png", dpi = 300) # Save
+plt.close(fig)
+
+

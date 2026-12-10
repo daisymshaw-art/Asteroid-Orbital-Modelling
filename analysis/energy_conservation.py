@@ -55,80 +55,22 @@ Conservation comparisons (I've already made conservation calculation functions)
 - Relative deviation in angular momentum from its initial value against time.
 '''
 
-def plot(x, y, vx, vy, timestamps):
-    '''
-    - Specific mechanical energy against time.
-    - Specific angular momentum against time.
-    - Relative deviation in energy from its initial value against time.
-    - Relative deviation in angular momentum from its initial value against time.
-    '''
-
-    #get energy and momentum values
-
-    energy_values = []
-    momentum_values = []
-
-    limit = len(timestamps)
-
-    for i in range(limit): 
-        energy = energy_conservation(x[i], y[i], vx[i], vy[i])
-        momentum = momentum_conservaton(x[i], y[i], vx[i], vy[i])
-
-        energy_values.append(energy)
-        momentum_values.append(momentum)
-
-    #plotting values to check for conservation
-
-    fig, axes = plt.subplots(2, 2, figsize = (10,8), sharex=True)
-
-    # energy
-
-    ##specific energy against time
-    axes[0,0].plot(timestamps, energy_values, color="blue")
-    axes[0,0].set_xlabel("Time (days)")
-    axes[0,0].set_ylabel("Specific Mechanical Energy (AU^2 / day^2)")
-    axes[0,0].set_title("Conservation of Specific Mechanical Energy")
-    axes[0,0].set_ylim(energy_values[0] - 0.00001, energy_values[0] + 0.00001) # matplotlib originally was not zooming in enough
-    axes[0,0].grid()
-
-    ##relative deviation in energy from its initial value against time
-    energy_deviation = energy_values - energy_values[0]
-    initial_energy = np.full(len(timestamps), energy_values[0])
-
-    axes[1,0].plot(timestamps, energy_deviation, color='blue')
-    axes[1,0].plot(timestamps, initial_energy, linestyle='--', color='black')
-    axes[1,0].set_xlabel("Time (days)")
-    axes[1,0].set_ylabel("Energy deviation from the initial energy value")
-    axes[1,0].set_title("Relative Energy Deviation")
-    axes[1,0].grid()
-
-
-    # momentum
-
-    ##specific momentum against time
-    axes[0,1].plot(timestamps, momentum_values, color="red")
-    axes[0,1].set_xlabel("Time (days)")
-    axes[0,1].set_ylabel("Specific Angular Momentum (AU^2 / day)")
-    axes[0,1].set_title("Conservation of Specific Angular Momentum")
-    axes[0,1].grid()
-
-    ##relative deviation in momentum from its initial value against time
-    momentum_deviation = momentum_values - momentum_values[0]
-    initial_momentum = np.full(len(timestamps), momentum_values[0])
-
-    axes[1,1].plot(timestamps, momentum_deviation, color='red')
-    axes[1,1].plot(timestamps, initial_momentum, linestyle='--', color='black')
-    axes[1,1].set_xlabel("Time (days)")
-    axes[1,1].set_ylabel("Momentum deviation from the initial energy value")
-    axes[1,1].set_title("Relative Momentum Deviation")
-    axes[1,1].grid()
-
-    plt.tight_layout()
-    plt.show()
-    
 def deviations(x, y, vx, vy, timestamps):
     '''
-    Calculates energy and momentum deviations from initial value
+    Calculates energy and momentum deviations from initial value, using the fractional deviations
+
+    Parameters: x, y, vx, vy, timestamps
+        x: x position (au)
+        y: y position (au)
+        vx: x velocity (au/day)
+        vy: y velocity (au/day)
+        timestamps: time (day)
+    
+    Returns: energy_deviation, initial_energy, momentum_deviation, initial_momentum
+        energy_deviation: fractional energy deviation from the initial value
+        initial_energy: energy at time 0 (AU^2/day^2)
+        momentum_deviation: fractional momentum deviation from the initial value
+        initial_momentum: momentum at time 0 (AU^2/day)
     '''
     
     energy_values = []
@@ -155,10 +97,92 @@ def deviations(x, y, vx, vy, timestamps):
     initial_momentum = np.zeros(len(timestamps))
 
     return energy_deviation, initial_energy, momentum_deviation, initial_momentum
+
+def plot(x, y, vx, vy, timestamps):
+    '''
+    - Specific mechanical energy against time.
+    - Specific angular momentum against time.
+    - Relative deviation in energy from its initial value against time.
+    - Relative deviation in angular momentum from its initial value against time.
+    '''
+
+    #get energy and momentum values
+
+    energy_values = []
+    momentum_values = []
+
+    limit = len(timestamps)
+
+    for i in range(limit): 
+        energy = energy_conservation(x[i], y[i], vx[i], vy[i])
+        momentum = momentum_conservaton(x[i], y[i], vx[i], vy[i])
+
+        energy_values.append(energy)
+        momentum_values.append(momentum)
+
+    #get deviations:
+
+    energy_deviation, initial_energy, momentum_deviation, initial_momentum = deviations(x, y, vx, vy, timestamps)
+
+    #plotting values to check for conservation
+
+    fig, axes = plt.subplots(2, 2, figsize = (10,8), sharex=True)
+
+    # energy
+
+    ##specific energy against time
+    axes[0,0].plot(timestamps, energy_values, color="blue")
+    axes[0,0].set_xlabel("Time (days)")
+    axes[0,0].set_ylabel("Specific Mechanical Energy (AU^2 / day^2)")
+    axes[0,0].set_title("Conservation of Specific Mechanical Energy")
+    axes[0,0].set_ylim(energy_values[0] - 0.00001, energy_values[0] + 0.00001) # matplotlib originally was not zooming in enough
+    axes[0,0].grid()
+
+
+    axes[1,0].plot(timestamps, energy_deviation, color='blue')
+    axes[1,0].plot(timestamps, initial_energy, linestyle='--', color='black')
+    axes[1,0].set_xlabel("Time (days)")
+    axes[1,0].set_ylabel("Energy deviation from the initial energy value")
+    axes[1,0].set_title("Relative Energy Deviation")
+    axes[1,0].grid()
+
+
+    # momentum
+
+    ##specific momentum against time
+    axes[0,1].plot(timestamps, momentum_values, color="red")
+    axes[0,1].set_xlabel("Time (days)")
+    axes[0,1].set_ylabel("Specific Angular Momentum (AU^2 / day)")
+    axes[0,1].set_title("Conservation of Specific Angular Momentum")
+    axes[0,1].grid()
+
+
+    axes[1,1].plot(timestamps, momentum_deviation, color='red')
+    axes[1,1].plot(timestamps, initial_momentum, linestyle='--', color='black')
+    axes[1,1].set_xlabel("Time (days)")
+    axes[1,1].set_ylabel("Momentum deviation from the initial energy value")
+    axes[1,1].set_title("Relative Momentum Deviation")
+    axes[1,1].grid()
+
+    plt.tight_layout()
+    plt.show()
+    
     
 
 def energy_comp(x_kep, y_kep, vx_kep, vy_kep, x_rk4, y_rk4, vx_rk4, vy_rk4, x_frog, y_frog, vx_frog, vy_frog, x_forest, y_forest, vx_forest, vy_forest, timestamps):
-    
+    '''
+    Plots the energy derivations for all four methods.
+
+    Parameters: x, y, vx, vy, timestamps
+            x: x position (au)
+            y: y position (au)
+            vx: x velocity (au/day)
+            vy: y velocity (au/day)
+            note - the above four parameters are needed in series at total of four times, for kepler, rk4, leapfrog, and random forest
+
+            timestamps: time (day)
+    '''
+   
     #kepler
     energy_deviation_kep, initial_energy_kep, momentum_deviation_kep, initial_momentum_kep = deviations(x_kep, y_kep, vx_kep, vy_kep, timestamps)
     
@@ -203,7 +227,20 @@ def energy_comp(x_kep, y_kep, vx_kep, vy_kep, x_rk4, y_rk4, vx_rk4, vy_rk4, x_fr
     plt.show()
     
 def momentum_comp(x_kep, y_kep, vx_kep, vy_kep, x_rk4, y_rk4, vx_rk4, vy_rk4, x_frog, y_frog, vx_frog, vy_frog, x_forest, y_forest, vx_forest, vy_forest, timestamps):
+    '''
+    Plots the energy derivations for all four methods.
+
+    Parameters: x, y, vx, vy, timestamps
+            x: x position (au)
+            y: y position (au)
+            vx: x velocity (au/day)
+            vy: y velocity (au/day)
+            note - the above four parameters are needed in series at total of four times, for kepler, rk4, leapfrog, and random forest
     
+            timestamps: time (day)
+    '''
+
+
     #kepler
     energy_deviation_kep, initial_energy_kep, momentum_deviation_kep, initial_momentum_kep = deviations(x_kep, y_kep, vx_kep, vy_kep, timestamps)
     

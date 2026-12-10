@@ -47,3 +47,26 @@ ec.momentum_comp(
 )
 
 
+#Get graphs for Kepler
+ec.plot(
+    *kepler_trajectory,
+    t
+)
+
+#Get graphs for RK4
+ec.plot(
+    *rk4_trajectory,
+    t
+)
+
+#Get graphs for Leapfrog
+ec.plot(
+    *leapfrog_trajectory,
+    t
+)
+
+#Get graphs for Random Forest
+ec.plot(
+    *forest_trajectory,
+    t
+)

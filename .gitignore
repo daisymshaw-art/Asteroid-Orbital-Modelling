@@ -222,8 +222,14 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 
-# ignore csvs
-*.csv
+# Ignore original generated datasets
+datasets/*.csv
+
+# Allow machine learning analysis results
+!results/ML_test_results/*.csv
 
 # ignore random forest
-*.joblib
+*.joblibrandom_forest_model.joblib.zip
+
+random_forest_model.joblib
+random_forest_model.joblib.zip

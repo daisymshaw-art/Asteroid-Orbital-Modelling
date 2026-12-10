@@ -10,15 +10,61 @@ from pathlib import Path
 from sklearn.ensemble import RandomForestRegressor  
 from sklearn.metrics import mean_squared_error, mean_absolute_error, r2_score 
 
+''' TESTING THE RFM
+
+Loooks at the performance of the trained RFM regressor using an independent testing dataset containing 199 asteroid trajectories.
+
+The testing process for this file is as follows:
+
+1. DATA LOADING
+    Loads the RFM and the testing data. Creates the test results folder
+
+2. INPUT AND OUTPUT SELECTION 
+    Selects the initial orbit conditions and sim time as the input features, and the corresponding pos and vel values as the target outputs.
+
+3. PREDICTION GENERATION 
+    Uses the model to predict the pos and vel of each asteroid at the simultation times. 
+
+4. MODEL PREFORMANCE 
+    Evalusates model using the regression metrics. These are described below and calculated speratly for each output.
+
+5. RESULTS AND VISUALS
+    Saves the performance metrics to the test_results folder and generates scatter plot for actual vs predicted data for all variables.
+    Keeping the orgiginal units.
+
+'''
+
+
 '''Loading the random_forest_model.joblib'''
 
 model = joblib.load("random_forest_model.joblib") #Loads trained RFM
 testing_data = pd.read_csv("datasets/testing_data.csv") #Loads testing data set
-output_dir = Path("test_results") # Creating a new folder for this codes result
+output_dir = Path("results/ML_test_results") # Creating a new folder for this codes result
 output_dir.mkdir(exist_ok=True)
 
 
-'''Input and output data'''
+'''Select the input features and target output variables for model testing
+
+INPUT FEATURES:
+    - x0: Initial x pos (AU)
+    - y0: Initial y pos (AU)
+    - vx0: Initial x vel (AU/day)
+    - vy0: Initial y vel (AU/day)
+    - t: Simulation time (days)
+    
+TARGET OUTPUTS:
+    - x: Actual x pos (AU)
+    - y: Actual y pos (AU)
+    - vx: Actual x vel (AU/day)
+    - vy: Actual y vel (AU/day)
+
+Initial conditions and time are uased as the inputs as they describe the starting state of each asteroid and the time at which the orbital state should be predicted.
+
+Acutal pos and vel values are retained sperately from the input features. They are the refrence values against which the model predictions are evaluated.
+
+Same input and output variable selections are used throughout the testing process to ensure consistancy.
+    
+'''
 
 input_variables = ["x0", "y0", "vx0", "vy0", "t"] # initial conditions and time
 output_variables = ["x", "y", "vx", "vy"] # Predicted position and velocity
@@ -27,14 +73,46 @@ test_inputs = testing_data[input_variables] # Gets input data from the testing s
 actual_outputs = testing_data[output_variables] # Actaul pos and vel data
 
 
-'''Prediction Genaration'''
+'''Generate the model predictions for the 199 asteroid test data from testing_data.csv
+
+Trained RFM predicts the following outputs:
+    - x: Predicted x pos (AU)
+    - y: Predicted y pos (AU)
+    - vx: Predicted x vel (AU/day)
+    - vy: Predicted y vel (AU/day)
+
+Predictions are put into a Pandas DataFrame, with column names corresponding to the outputs. The original testing dataset index is maintained.
+
+Predicted values are saved to predicted_outputs.csv in the test_results folder (Not in the machine learnign folder but in the results folder). This is to be used in following analysis and so we dont need to run the model test again.
+
+'''
 
 predicted_outputs = model.predict(test_inputs) # Main prediction from the initial conditions for where the asteroid should be and how fast
 
 predicted_outputs = pd.DataFrame(predicted_outputs, columns = output_variables, index = testing_data.index) # Makes the table
 predicted_outputs.to_csv(output_dir / "predicted_outputs.csv",index=False)
 
-'''Performance of the model'''
+'''Evaluated the RFM using 4 regression performance metrics
+
+Each output is compaired with its corresponding actual value. The metrics are calculated seperatly for x, y, vx and vy.
+
+The following metric are used:
+
+    Mean Absolute Error (MAE):
+        Calcs the avrage absolute difference between predicted and actaul values. Providing a measure of typical prediction error
+        
+    Mean Squared Error (MSE):
+        Calcs the avrage squared differnce between predicted and actual values. This gives greater weight to the larger prediction errors.
+
+    Root Mean Square Error (RMSE):
+        Takes square root of MSE so error is in the orginal output units (AU and AU/day)
+
+    R2:
+        Measures how much variation in the refrence values is accounted for by the predictions. Closer to 1 = bettwe fir, value of 0 indicates performance equivilant to predicting the refrence mean. 
+
+The metrics are stored in a list and saved in perormance_metrics.csv in the test_results folder.
+
+'''
 
 print("Testing Results!!!")
 
@@ -92,5 +170,6 @@ for i, output in enumerate(output_variables): #Loops through each output enumera
 plt.tight_layout()
 plt.savefig(output_dir / "actual_vs_predicted.png", dpi = 300)
 plt.show()
+
 
 
